@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Birthday Countdown 🎂</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(to bottom right, #ffd6e7, #ffeef5);
+        min-height: 100vh;
+        padding: 30px;
+        text-align: center;
+        overflow-x: hidden;
+      }
+
+      h1 {
+        font-size: 42px;
+        color: #ff3b7d;
+        margin-bottom: 10px;
+      }
+
+      .subtitle {
+        color: #444;
+        margin-bottom: 20px;
+        font-size: 18px;
+      }
+
+      .countdown {
+        background: white;
+        width: fit-content;
+        margin: auto;
+        padding: 15px 25px;
+        border-radius: 20px;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 35px;
+        font-size: 22px;
+        color: #ff3b7d;
+        font-weight: bold;
+      }
+
+      .boxes {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+        gap: 15px;
+        max-width: 900px;
+        margin: auto;
+      }
+
+      .box {
+        background: white;
+        border-radius: 20px;
+        padding: 30px 10px;
+        cursor: pointer;
+        transition: 0.3s;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        font-weight: bold;
+        color: #ff3b7d;
+      }
+
+      .box:hover {
+        transform: translateY(-5px) scale(1.03);
+      }
+
+      .locked {
+        background: #d9d9d9;
+        color: #777;
+        cursor: not-allowed;
+      }
+
+      .locked::after {
+        content: "🔒";
+        position: absolute;
+        font-size: 22px;
+        top: 10px;
+        right: 10px;
+      }
+
+      .popup {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+        z-index: 999;
+      }
+
+      .popup-content {
+        background: white;
+        border-radius: 25px;
+        padding: 30px;
+        max-width: 500px;
+        width: 100%;
+        animation: pop 0.3s ease;
+        position: relative;
+      }
+
+      @keyframes pop {
+        from {
+          transform: scale(0.7);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .close {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 25px;
+        cursor: pointer;
+        color: #999;
+      }
+
+      .message {
+        font-size: 22px;
+        color: #ff3b7d;
+        margin-top: 20px;
+        line-height: 1.6;
+      }
+
+      .message img {
+        max-width: 100%;
+        border-radius: 20px;
+        margin-top: 15px;
+      }
+
+      .message audio {
+        margin-top: 15px;
+        width: 100%;
+      }
+
+      .footer {
+        margin-top: 40px;
+        color: #777;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>Smsm Birthday Countdown 🎂</h1>
+    <p class="subtitle">A little surprise every day until 29/5 💖</p>
+
+    <div class="countdown" id="countdown"></div>
+
+    <div class="boxes" id="boxes"></div>
+
+    <div class="popup" id="popup">
+      <div class="popup-content">
+        <span class="close" onclick="closePopup()">×</span>
+        <div class="message" id="popupMessage"></div>
+      </div>
+    </div>
+
+    <div class="footer">Made with love 💕</div>
+
+    <script>
+      const surprises = [
+        "Day 16 لا كنت بتتخانق معايا النهارده استني بكره :) Even your annoying moments are cute للاسف",
+        "Day 17 You’re my favorite notification and my favorite person at the same time",
+        "Day 18 🎵 <audio controls src='images/day3.mp3'></audio>",
+
+        "Day 19 <audio controls src='images/day6.mp3'></audio>",
+
+        "Day 20 If I could choose anyone in the world to make smile today, it would still be you 🤍",
+
+        "Day 21 <img src='images/day19.jpg'> love u habeby",
+
+        "Day 22  <audio controls src='images/day22.mp3'></audio>",
+
+        "Day 23 🎥 <video autoplay muted loop controls width='250' style='border-radius:20px;'><source src='images/day23.mp4' type='video/mp4'></video>",
+        "Day 24 🎁 <audio controls src='images/day24.mp3'></audio>",
+
+        "Day 25  I’m really grateful you exist.",
+
+        "Day 26 بحبك اوي ربنا يخليك  ليا وتفضل جنبي في كل الاوقات والسنه الجايه اعرف احتفل بيك ذي مانت عايز",
+
+        "Day 27 🎂 TWO DAYS LEFTTTT 🎉",
+
+        "Day 28 🎉 Tomorrow is finally your dayyyyy ❤️",
+
+        "Day 29 🎂 HAPPY BIRTHDAYYYYY ❤️<br><br>You deserve all the happiness, love, laughter, and beautiful moments in the world 🤍<audio controls src='images/day6.mp3'></audio>",
+      ];
+
+      const boxesContainer = document.getElementById("boxes");
+
+      const today = new Date();
+      const currentDay = today.getDate();
+      const currentMonth = today.getMonth() + 1;
+
+      for (let i = 16; i <= 29; i++) {
+        const box = document.createElement("div");
+
+        box.classList.add("box");
+
+        box.innerHTML = i;
+
+        if (currentMonth < 5 || (currentMonth === 5 && i > currentDay)) {
+          box.classList.add("locked");
+        } else {
+          box.addEventListener("click", () => {
+            openPopup(surprises[i - 16]);
+          });
+        }
+
+        boxesContainer.appendChild(box);
+      }
+
+      function openPopup(message) {
+        document.getElementById("popup").style.display = "flex";
+
+        document.getElementById("popupMessage").innerHTML = message;
+      }
+
+      function closePopup() {
+        document.getElementById("popup").style.display = "none";
+      }
+
+      const targetDate = new Date("May 29, 2026 00:00:00").getTime();
+
+      const countdown = setInterval(() => {
+        const now = new Date().getTime();
+
+        const distance = targetDate - now;
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+
+        const hours = Math.floor(
+          (distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60),
+        );
+
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+
+        document.getElementById("countdown").innerHTML =
+          `🎉 ${days} Days ${hours} Hours ${minutes} Minutes left`;
+
+        if (distance < 0) {
+          clearInterval(countdown);
+
+          document.getElementById("countdown").innerHTML =
+            "🎂 HAPPY BIRTHDAY 🎂";
+        }
+      }, 1000);
+    </script>
+  </body>
+</html>
